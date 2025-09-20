@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASHA-Sahayak: AI-Powered Triage Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: #2e7d32;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(46, 125, 50, 0.15);
+            overflow: hidden;
+            animation: fadeIn 1s ease;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #43a047 0%, #2e7d32 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.1;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M30,30 Q50,10 70,30 T90,50 T70,70 T30,70 T10,50 T30,30" fill="none" stroke="white" stroke-width="2"/><circle cx="50" cy="50" r="10" fill="white"/></svg>');
+            background-size: 200px;
+        }
+        
+        .logo {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: #a5d6a7;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #e8f5e9;
+            border-bottom: 2px solid #c8e6c9;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 18px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            text-align: center;
+            flex: 1;
+            min-width: 160px;
+            transition: all 0.4s ease;
+            color: #388e3c;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tab:before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 4px;
+            background: #4caf50;
+            transition: all 0.4s ease;
+            transform: translateX(-50%);
+            border-radius: 4px 4px 0 0;
+        }
+        
+        .tab:hover {
+            background: rgba(76, 175, 80, 0.1);
+        }
+        
+        .tab.active {
+            background: white;
+            color: #2e7d32;
+        }
+        
+        .tab.active:before {
+            width: 80%;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 25px;
+            animation: fadeIn 0.6s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h2 {
+            color: #2e7d32;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        h2:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #a5d6a7, #4caf50);
+            border-radius: 2px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.1);
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid #4caf50;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(76, 175, 80, 0.15);
+        }
+        
+        .recorder {
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .recorder:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50,15 A35,35 0 1,1 50,85 A35,35 0 1,1 50,15" fill="none" stroke="%234caf50" stroke-width="2" stroke-dasharray="5,5"/><circle cx="50" cy="50" r="15" fill="%234caf50" opacity="0.2"/><path d="M50,40 L50,60 M40,50 L60,50" stroke="%234caf50" stroke-width="2"/></svg>');
+            background-repeat: no-repeat;
+            opacity: 0.1;
+        }
+        
+        .record-btn {
+            background: linear-gradient(90deg, #4caf50, #2e7d32);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 25px 0;
+            transition: all 0.4s ease;
+            box-shadow: 0 6px 15px rgba(76, 175, 80, 0.3);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .record-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #2e7d32, #4caf50);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+        }
+        
+        .record-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+        }
+        
+        .record-btn:hover:before {
+            opacity: 1;
+        }
+        
+        .record-btn.recording {
+            background: linear-gradient(90deg, #f44336, #d32f2f);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(244, 67, 54, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0); }
+        }
+        
+        .visualization {
+            width: 100%;
+            height: 180px;
+            background: #f1f8e9;
+            border-radius: 12px;
+            margin: 25px 0;
+            overflow: hidden;
+            position: relative;
+            border: 2px dashed #a5d6a7;
+        }
+        
+        .visualization:before {
+            content: 'Cough Sound Visualization';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #81c784;
+            font-size: 16px;
+            opacity: 0.7;
+        }
+        
+        .result {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f1f8e9 0%, #e8f5e9 100%);
+            border-radius: 15px;
+        }
+        
+        .risk-low, .risk-medium, .risk-high {
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: left;
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .risk-low {
+            background: rgba(129, 199, 132, 0.2);
+            border-left: 5px solid #4caf50;
+        }
+        
+        .risk-medium {
+            background: rgba(255, 183, 77, 0.2);
+            border-left: 5px solid #ffa726;
+        }
+        
+        .risk-high {
+            background: rgba(229, 115, 115, 0.2);
+            border-left: 5px solid #f44336;
+            animation: highlight 2s ease;
+        }
+        
+        @keyframes highlight {
+            0% { background-color: rgba(229, 115, 115, 0.2); }
+            50% { background-color: rgba(229, 115, 115, 0.4); }
+            100% { background-color: rgba(229, 115, 115, 0.2); }
+        }
+        
+        .risk-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .risk-title i {
+            margin-right: 12px;
+            font-size: 24px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            flex: 1;
+            min-width: 130px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .override {
+            background: #ffa726;
+            color: white;
+        }
+        
+        .escalate {
+            background: #f44336;
+            color: white;
+        }
+        
+        .save {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+        
+        @media (min-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+            
+            .tab-content {
+                padding: 30px;
+            }
+            
+            h2 {
+                font-size: 32px;
+            }
+            
+            .visualization {
+                height: 200px;
+            }
+        }
+        
+        .info-box {
+            padding: 25px 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.1);
+            transition: transform 0.3s ease;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .info-box:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #a5d6a7, #4caf50);
+        }
+        
+        .info-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(76, 175, 80, 0.15);
+        }
+        
+        .info-box i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #4caf50, #2e7d32);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .low-box {
+            border-top: 5px solid #4caf50;
+        }
+        
+        .medium-box {
+            border-top: 5px solid #ffa726;
+        }
+        
+        .high-box {
+            border-top: 5px solid #f44336;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #2e7d32;
+            color: #e8f5e9;
+            font-size: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        footer:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="%23388e3c" stroke-width="2"/><path d="M30,40 Q50,20 70,40 T90,60 T70,80 T30,80 T10,60 T30,40" fill="none" stroke="%23388e3c" stroke-width="2"/></svg>');
+            background-size: 200px;
+            opacity: 0.1;
+        }
+        
+        footer p {
+            margin: 8px 0;
+            position: relative;
+        }
+        
+        /* Mobile-specific styles */
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            header {
+                padding: 20px 15px;
+            }
+            
+            .logo {
+                font-size: 24px;
+            }
+            
+            .tab {
+                padding: 15px 10px;
+                font-size: 14px;
+                min-width: 140px;
+            }
+            
+            .card {
+                padding: 20px 15px;
+            }
+            
+            .record-btn {
+                padding: 15px 25px;
+                font-size: 16px;
+            }
+            
+            .risk-title {
+                font-size: 18px;
+            }
+            
+            .action-btn {
+                padding: 10px 15px;
+                font-size: 14px;
+                min-width: 110px;
+            }
+            
+            h2 {
+                font-size: 24px;
+            }
+        }
+        
+        .health-icon {
+            text-align: center;
+            margin: 20px 0;
+            opacity: 0.8;
+        }
+        
+        .health-icon i {
+            font-size: 50px;
+            color: #4caf50;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        /* PHC List Styles */
+        .phc-list {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .phc-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            transition: transform 0.3s ease;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .phc-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .phc-info {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .phc-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .phc-name {
+            font-weight: 700;
+            color: #2e7d32;
+            margin-bottom: 5px;
+        }
+        
+        .phc-distance {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .call-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .call-btn:hover {
+            background: #388e3c;
+            transform: scale(1.05);
+        }
+        
+        .sos-section {
+            background: #ffebee;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+            text-align: center;
+            border: 2px dashed #f44336;
+        }
+        
+        .sos-title {
+            color: #f44336;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .sos-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .sos-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .sos-btn:hover {
+            background: #d32f2f;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.3);
+        }
+        
+        /* Skin rash upload section */
+        .upload-area {
+            border: 2px dashed #4caf50;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+            background: #f1f8e9;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            background: #e8f5e9;
+            border-color: #2e7d32;
+        }
+        
+        .upload-icon {
+            font-size: 50px;
+            color: #4caf50;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            color: #2e7d32;
+            font-weight: 600;
+        }
+        
+        .skin-result {
+            display: none;
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-bg"></div>
+            <div class="logo">
+                <i class="fas fa-hand-holding-heart"></i> ASHA-Sahayak
+            </div>
+            <p>AI-Powered Triage Assistant for Rural Healthcare</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="record">
+                <i class="fas fa-lungs"></i> Respiratory Analysis
+            </div>
+            <div class="tab" data-tab="skin">
+                <i class="fas fa-allergies"></i> Skin Assessment
+            </div>
+            <div class="tab" data-tab="phc">
+                <i class="fas fa-hospital"></i> PHC Contacts
+            </div>
+            <div class="tab" data-tab="info">
+                <i class="fas fa-info-circle"></i> Risk Information
+            </div>
+        </div>
+        
+        <div class="tab-content active" id="record-tab">
+            <h2>Respiratory Health Analysis</h2>
+            
+            <div class="health-icon">
+                <i class="fas fa-stethoscope"></i>
+            </div>
+            
+            <div class="card recorder">
+                <p>Click the button below to record a cough sound. Make sure you're in a relatively quiet environment and hold the microphone about 6 inches from the mouth.</p>
+                
+                <button class="record-btn" id="record-button">
+                    <i class="fas fa-microphone"></i> Start Recording
+                </button>
+                
+                <div class="visualization" id="visualization">
+                    <canvas id="visualizer" width="1000" height="200"></canvas>
+                </div>
+                
+                <p>Recording time: <span id="recording-time">0</span> seconds</p>
+            </div>
+            
+            <div class="card result">
+                <h2>Analysis Result</h2>
+                <div id="analysis-result">
+                    <p class="health-icon"><i class="fas fa-spinner fa-spin"></i></p>
+                    <p>Record a cough to get analysis results</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="skin-tab">
+            <h2>Skin Condition Assessment</h2>
+            
+            <div class="health-icon">
+                <i class="fas fa-allergies"></i>
+            </div>
+            
+            <div class="card">
+                <p>Upload an image of a skin rash or condition for AI analysis. Ensure the image is clear and well-lit for accurate assessment.</p>
+                
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text">
+                        Click to upload skin condition image
+                    </div>
+                    <input type="file" id="skin-upload" accept="image/*" style="display: none;">
+                </div>
+                
+                <div class="skin-result" id="skin-result">
+                    <!-- Results will be shown here -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="phc-tab">
+            <h2>Primary Health Centers</h2>
+            
+            <div class="health-icon">
+                <i class="fas fa-hospital-user"></i>
+            </div>
+            
+            <div class="card">
+                <p>Find nearby Primary Health Centers with contact information and distance from your location.</p>
+                
+                <div class="phc-list">
+                    <div class="phc-item">
+                        <div class="phc-info">
+                            <div class="phc-name">Urban Primary Health Center</div>
+                            <div class="phc-distance">Distance: 2.5 km</div>
+                            <div class="phc-address">123 Main Street, City Center</div>
+                        </div>
+                        <div class="phc-actions">
+                            <button class="call-btn" onclick="callPHC('+911234567890')">
+                                <i class="fas fa-phone"></i> Call
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="phc-item">
+                        <div class="phc-info">
+                            <div class="phc-name">Rural Community Health Center</div>
+                            <div class="phc-distance">Distance: 5.8 km</div>
+                            <div class="phc-address">Village Road, Rural District</div>
+                        </div>
+                        <div class="phc-actions">
+                            <button class="call-btn" onclick="callPHC('+911234567891')">
+                                <i class="fas fa-phone"></i> Call
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="phc-item">
+                        <div class="phc-info">
+                            <div class="phc-name">Sub-District Hospital</div>
+                            <div class="phc-distance">Distance: 8.3 km</div>
+                            <div class="phc-address">Hospital Road, Sub-District</div>
+                        </div>
+                        <div class="phc-actions">
+                            <button class="call-btn" onclick="callPHC('+911234567892')">
+                                <i class="fas fa-phone"></i> Call
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="phc-item">
+                        <div class="phc-info">
+                            <div class="phc-name">Community Health Post</div>
+                            <div class="phc-distance">Distance: 12.1 km</div>
+                            <div class="phc-address">Remote Village Access Road</div>
+                        </div>
+                        <div class="phc-actions">
+                            <button class="call-btn" onclick="callPHC('+911234567893')">
+                                <i class="fas fa-phone"></i> Call
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sos-section">
+                    <div class="sos-title">Emergency Contacts</div>
+                    <div class="sos-buttons">
+                        <button class="sos-btn" onclick="callEmergency('108')">
+                            <i class="fas fa-ambulance"></i> Emergency Ambulance (108)
+                        </button>
+                        <button class="sos-btn" onclick="callEmergency('102')">
+                            <i class="fas fa-plus-square"></i> Medical Emergency (102)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="info-tab">
+            <h2>Understanding Risk Levels</h2>
+            
+            <div class="health-icon">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-box low-box">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Low Risk</h3>
+                    <p><strong>Characteristics:</strong> Mild symptoms with no concerning features.</p>
+                    <p><strong>Possible Conditions:</strong> Common cold, mild allergy, minor irritation.</p>
+                    <p><strong>Action:</strong> Suggest home remedies and monitor. Reassess if condition persists or worsens.</p>
+                </div>
+                
+                <div class="info-box medium-box">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Medium Risk</h3>
+                    <p><strong>Characteristics:</strong> Persistent symptoms with some concerning features.</p>
+                    <p><strong>Possible Conditions:</strong> Infections, allergic reactions, chronic conditions.</p>
+                    <p><strong>Action:</strong> Recommend a review at the Primary Health Center within 24-48 hours.</p>
+                </div>
+                
+                <div class="info-box high-box">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <h3>High Risk</h3>
+                    <p><strong>Characteristics:</strong> Severe symptoms indicating potential emergency.</p>
+                    <p><strong>Possible Conditions:</strong> Serious infections, respiratory distress, systemic conditions.</p>
+                    <p><strong>Action:</strong> Immediate referral to nearest clinic or hospital. Inform PHC doctor immediately.</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>How It Works</h3>
+                <p>Our AI model analyzes symptoms using the following process:</p>
+                <ol>
+                    <li><strong>Data Collection:</strong> Using specialized datasets augmented with local health data</li>
+                    <li><strong>Feature Extraction:</strong> Converting inputs to analyzable patterns</li>
+                    <li><strong>Model Training:</strong> Using advanced algorithms to identify risk patterns</li>
+                    <li><strong>Optimization:</strong> Compressing the model for use on low-end mobile devices</li>
+                </ol>
+                <p>The system is designed to assist healthcare workers, not replace their clinical judgment. Always use the override feature if your assessment differs from the AI's suggestion.</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>ASHA-Sahayak | AI-Powered Triage Assistant for Rural Healthcare</p>
+            <p>This tool is a Clinical Decision Support System (CDSS) and does not provide diagnosis.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${tabId}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Recording functionality
+            const recordButton = document.getElementById('record-button');
+            const timeDisplay = document.getElementById('recording-time');
+            const analysisResult = document.getElementById('analysis-result');
+            let isRecording = false;
+            let recordingTime = 0;
+            let timer;
+            let animationFrame;
+            
+            recordButton.addEventListener('click', toggleRecording);
+            
+            function toggleRecording() {
+                if (!isRecording) {
+                    // Start recording
+                    startRecording();
+                } else {
+                    // Stop recording
+                    stopRecording();
+                    analyzeCough();
+                }
+            }
+            
+            function startRecording() {
+                isRecording = true;
+                recordButton.classList.add('recording');
+                recordButton.innerHTML = '<i class="fas fa-stop"></i> Stop Recording';
+                
+                recordingTime = 0;
+                timer = setInterval(() => {
+                    recordingTime++;
+                    timeDisplay.textContent = recordingTime;
+                }, 1000);
+                
+                // Start visualization
+                startVisualization();
+            }
+            
+            function stopRecording() {
+                isRecording = false;
+                recordButton.classList.remove('recording');
+                recordButton.innerHTML = '<i class="fas fa-microphone"></i> Start Recording';
+                
+                clearInterval(timer);
+                
+                // Stop visualization
+                stopVisualization();
+            }
+            
+            // Simulate cough analysis
+            function analyzeCough() {
+                analysisResult.innerHTML = '<p class="health-icon"><i class="fas fa-spinner fa-spin"></i></p><p>Analyzing cough pattern...</p>';
+                
+                // Simulate analysis delay
+                setTimeout(() => {
+                    // Randomly select a risk level for demonstration
+                    const riskLevels = ['low', 'medium', 'high'];
+                    const randomRisk = riskLevels[Math.floor(Math.random() * riskLevels.length)];
+                    
+                    showRiskResult(randomRisk);
+                }, 2000);
+            }
+            
+            function showRiskResult(riskLevel) {
+                let riskHTML = '';
+                
+                if (riskLevel === 'low') {
+                    riskHTML = `
+                        <div class="risk-low">
+                            <div class="risk-title">
+                                <i class="fas fa-check-circle"></i> Low Risk
+                            </div>
+                            <p><strong>Patterns Detected:</strong> Normal cough pattern with no concerning features.</p>
+                            <p><strong>This can be a sign of:</strong> Common cold, mild throat irritation, or seasonal allergies.</p>
+                            <p><strong>Recommendation:</strong> Suggest home remedies and monitor. Reassess if cough persists beyond 3 days.</p>
+                            <div class="action-buttons">
+                                <button class="action-btn override"><i class="fas fa-times-circle"></i> Override</button>
+                                <button class="action-btn save"><i class="fas fa-save"></i> Save</button>
+                            </div>
+                        </div>
+                    `;
+                } else if (riskLevel === 'medium') {
+                    riskHTML = `
+                        <div class="risk-medium">
+                            <div class="risk-title">
+                                <i class="fas fa-info-circle"></i> Medium Risk
+                            </div>
+                            <p><strong>Patterns Detected:</strong> Persistent cough with some concerning features.</p>
+                            <p><strong>This can be a sign of:</strong> Bronchitis, prolonged infection, or allergic reaction.</p>
+                            <p><strong>Recommendation:</strong> Recommend a review at the Primary Health Center within 24-48 hours.</p>
+                            <div class="action-buttons">
+                                <button class="action-btn override"><i class="fas fa-times-circle"></i> Override</button>
+                                <button class="action-btn escalate"><i class="fas fa-exclamation-triangle"></i> Escalate</button>
+                                <button class="action-btn save"><i class="fas fa-save"></i> Save</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    riskHTML = `
+                        <div class="risk-high">
+                            <div class="risk-title">
+                                <i class="fas fa-exclamation-circle"></i> High Risk
+                            </div>
+                            <p><strong>Patterns Detected:</strong> Rapid, wet cough sounds with signs of shortness of breath.</p>
+                            <p><strong>This can be a sign of:</strong> A serious respiratory infection like severe pneumonia.</p>
+                            <p><strong>Recommendation:</strong> This case requires immediate referral. Please follow your protocol to escalate to the PHC doctor now. Your clinical judgment is critical.</p>
+                            <div class="action-buttons">
+                                <button class="action-btn override"><i class="fas fa-times-circle"></i> Override</button>
+                                <button class="action-btn escalate"><i class="fas fa-exclamation-triangle"></i> Escalate</button>
+                                <button class="action-btn save"><i class="fas fa-save"></i> Save</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                analysisResult.innerHTML = riskHTML;
+                
+                // Add event listeners to the new buttons
+                document.querySelectorAll('.action-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const action = this.classList[1];
+                        alert(`Action: ${action.charAt(0).toUpperCase() + action.slice(1)} triggered!`);
+                    });
+                });
+            }
+            
+            // Audio visualization
+            function startVisualization() {
+                const canvas = document.getElementById('visualizer');
+                const ctx = canvas.getContext('2d');
+                const width = canvas.width;
+                const height = canvas.height;
+                
+                function draw() {
+                    if (!isRecording) return;
+                    
+                    ctx.clearRect(0, 0, width, height);
+                    
+                    // Draw a simple waveform visualization
+                    ctx.beginPath();
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#4caf50';
+                    ctx.moveTo(0, height/2);
+                    
+                    for (let x = 0; x < width; x++) {
+                        const y = (Math.sin(x * 0.1 + Date.now() * 0.01) * 0.8 + 
+                                  Math.sin(x * 0.2 + Date.now() * 0.005) * 0.5) * 
+                                  (height/2 - 10) + height/2;
+                        ctx.lineTo(x, y);
+                    }
+                    
+                    ctx.stroke();
+                    
+                    animationFrame = requestAnimationFrame(draw);
+                }
+                
+                draw();
+            }
+            
+            function stopVisualization() {
+                cancelAnimationFrame(animationFrame);
+                const canvas = document.getElementById('visualizer');
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            
+            // Skin image upload functionality
+            const uploadArea = document.getElementById('upload-area');
+            const skinUpload = document.getElementById('skin-upload');
+            const skinResult = document.getElementById('skin-result');
+            
+            uploadArea.addEventListener('click', function() {
+                skinUpload.click();
+            });
+            
+            skinUpload.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    // Show loading state
+                    skinResult.style.display = 'block';
+                    skinResult.innerHTML = `
+                        <div class="health-icon">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                        <p>Analyzing skin condition...</p>
+                    `;
+                    
+                    // Simulate analysis
+                    setTimeout(() => {
+                        // Randomly select a risk level for demonstration
+                        const riskLevels = ['low', 'medium', 'high'];
+                        const randomRisk = riskLevels[Math.floor(Math.random() * riskLevels.length)];
+                        
+                        showSkinResult(randomRisk);
+                    }, 2500);
+                }
+            });
+            
+            function showSkinResult(riskLevel) {
+                let resultHTML = '';
+                
+                if (riskLevel === 'low') {
+                    resultHTML = `
+                        <div class="risk-low">
+                            <div class="risk-title">
+                                <i class="fas fa-check-circle"></i> Low Risk
+                            </div>
+                            <p><strong>Condition Detected:</strong> Mild skin irritation or common rash</p>
+                            <p><strong>Possible Causes:</strong> Contact dermatitis, mild allergy, or heat rash</p>
+                            <p><strong>Recommendation:</strong> Suggest topical remedies and monitor. Reassess if condition persists beyond 3 days.</p>
+                        </div>
+                    `;
+                } else if (riskLevel === 'medium') {
+                    resultHTML = `
+                        <div class="risk-medium">
+                            <div class="risk-title">
+                                <i class="fas fa-info-circle"></i> Medium Risk
+                            </div>
+                            <p><strong>Condition Detected:</strong> Inflammatory skin condition</p>
+                            <p><strong>Possible Causes:</strong> Infection, moderate allergic reaction, or eczema</p>
+                            <p><strong>Recommendation:</strong> Recommend a review at the Primary Health Center within 24-48 hours for proper diagnosis.</p>
+                        </div>
+                    `;
+                } else {
+                    resultHTML = `
+                        <div class="risk-high">
+                            <div class="risk-title">
+                                <i class="fas fa-exclamation-circle"></i> High Risk
+                            </div>
+                            <p><strong>Condition Detected:</strong> Potentially serious skin condition</p>
+                            <p><strong>Possible Causes:</strong> Severe infection, cellulitis, or systemic condition</p>
+                            <p><strong>Recommendation:</strong> Immediate referral to nearest clinic or hospital. Inform PHC doctor immediately.</p>
+                        </div>
+                    `;
+                }
+                
+                skinResult.innerHTML = resultHTML;
+            }
+            
+            // PHC contact functionality
+            function callPHC(number) {
+                alert(`Calling PHC at ${number}`);
+                // In a real app, this would initiate a phone call
+            }
+            
+            function callEmergency(number) {
+                alert(`Calling emergency service: ${number}`);
+                // In a real app, this would initiate a phone call
+            }
+            
+            // Make canvas responsive
+            function resizeCanvas() {
+                const canvas = document.getElementById('visualizer');
+                const container = document.getElementById('visualization');
+                canvas.width = container.offsetWidth;
+            }
+            
+            // Initial resize
+            resizeCanvas();
+            
+            // Resize on window change
+            window.addEventListener('resize', resizeCanvas);
+        });
+    </script>
+</body>
+</html>
